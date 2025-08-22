@@ -1,0 +1,21 @@
+# For more details on how to configure Wrangler, refer to:
+# https://developers.cloudflare.com/workers/wrangler/configuration/
+
+name = "secure-identity-worker"
+main = "src/index.ts"
+compatibility_date = "2025-08-22"
+
+
+
+
+[observability]
+enabled = true
+
+
+[[r2_buckets]]
+binding = "country_flags_private"     # JavaScript variable inside Worker
+bucket_name = "country-flags-private"
+
+[[routes]]
+pattern = "tunnel.takehome.goodsearch.info/secure*"
+zone_name = "takehome.goodsearch.info"
