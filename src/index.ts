@@ -1,9 +1,11 @@
 import type { R2Bucket } from '@cloudflare/workers-types';
+import jwt from '@tsndr/cloudflare-worker-jwt'
 
 interface Env {
 	country_flags_private: R2Bucket;
 	country_flags_public: R2Bucket;
 }
+
 
 
 export default {
@@ -13,8 +15,13 @@ export default {
   
 	  // --- Identity data from Cloudflare Access ---------------------------
 	  const email   = request.headers.get('Cf-Access-Authenticated-User-Email'); // [[2]]
+	  const token = request.headers.get('Cf-Access-Jwt-Assertion')
 	  const country = request.cf?.country || 'US';
-	  const timeISO = new Date().toISOString();
+	  const payload = jwt.decode(token ?? '').payload as unknown as any
+	  const issuedAtTimestamp = payload.iat
+	  const userTimezone = request.cf?.timezone
+	  const issuedAtDate = new Date(issuedAtTimestamp * 1000).toLocaleString(undefined, { timeZone: userTimezone })
+	  
   
 	  // --- /secure  --------------------------------------------------------
 	  if (path === '/secure') {
@@ -80,7 +87,8 @@ export default {
 			  <div class="avatar" aria-hidden="true">${userInitial}</div>
 			  <div>
 				<div class="email">${userEmail} <span class="badge">${country}</span></div>
-				<div class="meta">Authenticated at ${timeISO}</div>
+				<div class="meta">Authenticated at ${issuedAtTimestamp} in UNIX timestamp</div>
+				<div class="meta">Authenticated at ${issuedAtDate} in local time</div>
 			  </div>
 			</div>
 			<div class="divider"></div>
