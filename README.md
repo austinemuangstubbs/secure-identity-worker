@@ -17,31 +17,20 @@ Cloudflare Worker that:
 
 ```mermaid
 sequenceDiagram
-    actor U as User/Browser
-    participant CF as Cloudflare Edge (Access)
-    participant W as Worker (secure-identity-worker)
-    participant R2 as R2 Bucket (country-flags-private)
+    actor User
+    participant Access as Cloudflare Access
+    participant Worker as Worker
+    participant R2 as R2 Bucket
 
-    Note over CF: Route matches tunnel.takehome.goodsearch.info/secure*
+    User->>Access: GET /secure
+    Access->>Worker: Forward with user email header
+    Worker-->>User: HTML with link to /secure/{CC}
 
-    U->>CF: GET /secure
-    CF-->>U: If not authenticated, redirect to Access login
-    CF->>W: GET /secure (adds Cf-Access-Authenticated-User-Email)
-    W->>W: country = request.cf.country || 'US'
-    W-->>U: HTML with email, time, link to /secure/{country}
-
-    U->>CF: GET /secure/{CC}
-    CF->>W: GET /secure/{CC}
-    W->>R2: get flags/{cc}.png
-    R2-->>W: object + http metadata
-    W->>W: writeHttpMetadata(headers); set Cache-Control: public, max-age=86400
-    alt object exists
-      W-->>U: 200 image/png body
-    else not found
-      W-->>U: 404 Not found
-    end
-
-    Note over W: Local dev: Access header may be null; country defaults to US
+    User->>Access: GET /secure/{CC}
+    Access->>Worker: Forward request
+    Worker->>R2: Get flags/{cc}.png
+    R2-->>Worker: Object + metadata
+    Worker-->>User: 200 image or 404
 ```
 
 ### Requirements
