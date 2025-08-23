@@ -90,7 +90,7 @@ export default {
 				<div class="actions">
 				  <a class="button" href="/secure/${country}">Open flag asset</a>
 				</div>
-				<footer>Powered by Cloudflare Workers + R2</footer>
+				<footer>Powered by Cloudflare Access + Workers + R2</footer>
 			  </div>
 			  <div class="flag">
 				<img src="/secure/${country}" alt="Flag of ${country}" />
